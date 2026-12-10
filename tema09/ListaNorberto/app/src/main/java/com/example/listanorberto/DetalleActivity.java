@@ -23,7 +23,8 @@ import org.json.JSONException;
 
 public class DetalleActivity extends AppCompatActivity {
     public static final String EXTRA_ID = "id";
-
+    private static final String TAG = "DetalleActivity";
+    private static final String URL_VER = "http://10.0.2.2/api/ver.php";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,7 +42,35 @@ public class DetalleActivity extends AppCompatActivity {
         getSupportActionBar().setDisplayHomeAsUpEnabled(true);
 
         int id = getIntent().getIntExtra(EXTRA_ID, -1);
+        cargarVideojuego(id);
+    }
 
+    private void cargarVideojuego(int id) {
+        String url = Uri.parse(URL_VER).buildUpon()
+                .appendQueryParameter("id", String.valueOf(id))
+                .build().toString();
+
+        JsonObjectRequest peticion = new JsonObjectRequest(
+                Request.Method.GET, url, null,
+                respuesta -> {
+                    try {
+                        String titulo = respuesta.getString("titulo");
+                        TextView tvTitulo = findViewById(R.id.tvDetalleTitulo);
+                        TextView tvPlataforma = findViewById(R.id.tvDetallePlataforma);
+                        ImageView ivDetalle = findViewById(R.id.ivDetalle);
+
+                        tvTitulo.setText(titulo);
+                        tvPlataforma.setText(respuesta.getString("plataforma"));
+                        Glide.with(this).load(respuesta.getString("imagen")).into(ivDetalle);
+                        getSupportActionBar().setTitle(titulo);
+                    } catch (JSONException e) {
+                        Log.e(TAG, "JSON inesperado", e);
+                    }
+                },
+                error -> Log.e(TAG, "Error al pedir " + url, error));
+
+        RequestQueue cola = Volley.newRequestQueue(this);
+        cola.add(peticion);
     }
 
     @Override
