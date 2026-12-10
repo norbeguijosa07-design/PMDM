@@ -24,8 +24,17 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.Volley;
+
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
+    private static final String URL_LISTAR = "http://10.0.2.2/api/listar.php";
+    private final ArrayList<VideoJuegos> videojuegos = new ArrayList<>();
+    private AdaptadorVideojuegos adaptador;
+    private RequestQueue cola;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,35 +47,37 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        ArrayList<VideoJuegos> videojuegos = new ArrayList<>();
-        try {
-            JSONArray array = new JSONArray(leerRaw(R.raw.datos));
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject objeto = array.getJSONObject(i);
-                videojuegos.add(new VideoJuegos(objeto.getString("titulo"), objeto.getString("plataforma"), objeto.getString("imagen")));
-            }
-        } catch (IOException | JSONException e) {
-            Log.e(TAG, "Error al leer datos.json", e);
-            Toast.makeText(this, R.string.error_json, Toast.LENGTH_LONG).show();
-        }
+        adaptador = new AdaptadorVideojuegos(videojuegos);
         RecyclerView rvLista = findViewById(R.id.rvLista);
         rvLista.setLayoutManager(new LinearLayoutManager(this));
         rvLista.addItemDecoration(
                 new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
-        rvLista.setAdapter(new AdaptadorVideojuegos(videojuegos));
+        rvLista.setAdapter(adaptador);
 
+        cola = Volley.newRequestQueue(this);
+        cargarVideojuegos();
     }
-    private String leerRaw(int idRecurso) throws IOException {
-        try (InputStream entrada = getResources().openRawResource(idRecurso);
-             BufferedReader lector = new BufferedReader(
-                     new InputStreamReader(entrada, StandardCharsets.UTF_8))) {
-            StringBuilder texto = new StringBuilder();
-            String linea;
-            while ((linea = lector.readLine()) != null) {
-                texto.append(linea).append('\n');
+    private void cargarVideojuegos() {
+        JsonArrayRequest peticion = new JsonArrayRequest(
+                Request.Method.GET, URL_LISTAR, null,
+                respuesta -> rellenarLista(respuesta),
+                error -> Log.e(TAG, "Error al pedir " + URL_LISTAR, error));
+        cola.add(peticion);
+    }
+
+    private void rellenarLista(JSONArray array) {
+        videojuegos.clear();
+        try {
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject objeto = array.getJSONObject(i);
+                videojuegos.add(new VideoJuegos(objeto.getString("titulo"),
+                        objeto.getString("plataforma"), objeto.getString("imagen")));
             }
-            return texto.toString();
+        } catch (JSONException e) {
+            Log.e(TAG, "JSON inesperado", e);
+            Toast.makeText(this, R.string.error_json, Toast.LENGTH_LONG).show();
         }
+        adaptador.notifyDataSetChanged();
     }
 
 }
