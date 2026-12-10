@@ -2,6 +2,7 @@ package com.example.listanorberto;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -28,6 +29,7 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.Volley;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MainActivity";
@@ -35,6 +37,7 @@ public class MainActivity extends AppCompatActivity {
     private final ArrayList<VideoJuegos> videojuegos = new ArrayList<>();
     private AdaptadorVideojuegos adaptador;
     private RequestQueue cola;
+    private CircularProgressIndicator piCargando;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,13 +58,22 @@ public class MainActivity extends AppCompatActivity {
         rvLista.setAdapter(adaptador);
 
         cola = Volley.newRequestQueue(this);
+        piCargando = findViewById(R.id.piCargando);
         cargarVideojuegos();
     }
     private void cargarVideojuegos() {
         JsonArrayRequest peticion = new JsonArrayRequest(
                 Request.Method.GET, URL_LISTAR, null,
-                respuesta -> rellenarLista(respuesta),
-                error -> Log.e(TAG, "Error al pedir " + URL_LISTAR, error));
+                respuesta -> {
+                    piCargando.setVisibility(View.GONE);
+                    rellenarLista(respuesta);
+                },
+                error -> {
+                    piCargando.setVisibility(View.GONE);
+                    Log.e(TAG, "Error al pedir " + URL_LISTAR, error);
+                    Toast.makeText(this, R.string.error_conexion, Toast.LENGTH_LONG).show();
+                });
+        piCargando.setVisibility(View.VISIBLE);
         cola.add(peticion);
     }
 
