@@ -1,9 +1,12 @@
 package com.example.listanorberto;
 
-public class VideoJuegos {private String titulo;
+public class VideoJuegos {
+    private int id;
+    private String titulo;
     private String plataforma;
     private String imagen;
-    public VideoJuegos(String titulo, String plataforma, String imagen) {
+    public VideoJuegos(int id, String titulo, String plataforma, String imagen) {
+        this.id = id;
         this.titulo = titulo;
         this.plataforma = plataforma;
         this.imagen = imagen;
@@ -16,6 +19,9 @@ public class VideoJuegos {private String titulo;
     }
     public String getImagen() {
         return imagen;
+    }
+    public int getId() {
+        return id;
     }
 
 }

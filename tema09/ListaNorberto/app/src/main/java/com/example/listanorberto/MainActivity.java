@@ -82,7 +82,7 @@ public class MainActivity extends AppCompatActivity {
         try {
             for (int i = 0; i < array.length(); i++) {
                 JSONObject objeto = array.getJSONObject(i);
-                videojuegos.add(new VideoJuegos(objeto.getString("titulo"),
+                videojuegos.add(new VideoJuegos(objeto.getInt("id"), objeto.getString("titulo"),
                         objeto.getString("plataforma"), objeto.getString("imagen")));
             }
         } catch (JSONException e) {

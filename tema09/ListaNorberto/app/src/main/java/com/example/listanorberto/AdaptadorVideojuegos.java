@@ -1,5 +1,6 @@
 package com.example.listanorberto;
 
+import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -34,10 +35,11 @@ public class AdaptadorVideojuegos extends RecyclerView.Adapter<AdaptadorVideojue
         holder.tvSubtitulo.setText(videojuegos.getPlataforma());
         Glide.with(holder.itemView).load(videojuegos.getImagen()).into(holder.ivImagen);
 
-        holder.itemView.setOnClickListener(v ->
-                Toast.makeText(v.getContext(),
-                        videojuegos.getTitulo(),
-                        Toast.LENGTH_SHORT).show());
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(v.getContext(), DetalleActivity.class);
+            intent.putExtra(DetalleActivity.EXTRA_ID, videojuegos.getId());
+            v.getContext().startActivity(intent);
+        });
     }
 
     @Override

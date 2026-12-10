@@ -4,4 +4,5 @@
     <string name="cabecera">Mis Videojuegos Norberto Guijosa</string>
     <string name="error_json">No se han podido cargar los datos</string>
     <string name="error_conexion">No ha sido posible conectar con el servidor</string>
+    <string name="detalle">Detalle</string>
 </resources>
