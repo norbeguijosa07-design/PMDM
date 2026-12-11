@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">ListaNorberto</string>
+    <string name="imagen_elemento">Imagen del videojuego</string>
+    <string name="cabecera">Mis Videojuegos Norberto Guijosa</string>
+    <string name="error_json">No se han podido cargar los datos</string>
+    <string name="error_conexion">No ha sido posible conectar con el servidor</string>
+    <string name="detalle">Detalle</string>
+    <string name="error_no_existe">Este videojuego no existe</string>
+
+</resources>
