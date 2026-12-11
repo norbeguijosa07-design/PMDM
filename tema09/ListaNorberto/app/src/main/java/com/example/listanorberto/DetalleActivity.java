@@ -67,7 +67,16 @@ public class DetalleActivity extends AppCompatActivity {
                         Log.e(TAG, "JSON inesperado", e);
                     }
                 },
-                error -> Log.e(TAG, "Error al pedir " + url, error));
+                error -> {
+                    Log.e(TAG, "Error al pedir " + url, error);
+                    TextView tvMensaje = findViewById(R.id.tvDetalleTitulo);
+                    if (error.networkResponse != null
+                            && error.networkResponse.statusCode == 404) {
+                        tvMensaje.setText(R.string.error_no_existe);
+                    } else {
+                        tvMensaje.setText(R.string.error_conexion);
+                    }
+                });
 
         RequestQueue cola = Volley.newRequestQueue(this);
         cola.add(peticion);
